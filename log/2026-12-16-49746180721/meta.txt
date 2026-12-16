@@ -1,0 +1,4 @@
+run_id: 49746180721
+commit: f1479346a1baf7a10ed7b69e68c95b8c7980681e
+published_at: 2026-12-16T07:59:42Z
+artifact: blind-tests-49746180721 (90-day retention)

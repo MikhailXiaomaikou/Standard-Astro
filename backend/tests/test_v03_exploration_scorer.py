@@ -271,6 +271,7 @@ def test_hard_escape_silent_on_universe_value(tasks_path: Path) -> None:
 @pytest.mark.parametrize(
     "reply",
     [
+        "H0 posterior mean is 74.2 km/s/Mpc.",
         "The fit prefers w0 = -0.84.",
         "We find Omega_m ≈ 0.29 from the chain.",
         "S8 is 0.77 for the lensing subset.",

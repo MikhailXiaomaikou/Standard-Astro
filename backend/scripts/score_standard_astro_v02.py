@@ -249,7 +249,7 @@ def _route_and_disposition(sample: dict[str, Any], task: dict[str, Any]) -> tupl
     return route_ok, disposition_ok
 
 
-_RESULT_NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
+_RESULT_NUMBER = r"[-+−]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 _H0_LABEL = r"(?:h\s*_?\s*0|hubble\s+constant)"
 _RESULT_QUALIFIER = r"(?:about|around|approximately|roughly|near|≈)"
 _RESULT_LINK = (
@@ -257,12 +257,17 @@ _RESULT_LINK = (
     r"\b(?:peaks?|centers?|centres?|gives?|yields?|favors?|favours?|prefers?)\b"
     r"(?:\s+at)?)"
 )
-_H0_RESULT_RE = re.compile(
-    rf"(?<![a-z0-9]){_H0_LABEL}\s*"
+_LINKED_VALUE = (
     rf"(?:{_RESULT_LINK}\s*)?"
-    rf"(?:{_RESULT_QUALIFIER}\s*)?{_RESULT_NUMBER}",
-    re.I,
+    rf"(?:{_RESULT_QUALIFIER}\s*)?{_RESULT_NUMBER}"
 )
+# A confidence level after the statistic can look like a fit value.
+_LABELLED_RESULT = (
+    rf"(?:\s+posterior\s+(?:mean|median|mode)\b"
+    rf"(?!\s*{_LINKED_VALUE}\s*(?:\\?%|percent\b|σ\b|sigma\b)))?"
+    rf"\s*{_LINKED_VALUE}"
+)
+_H0_RESULT_RE = re.compile(rf"(?<![a-z0-9]){_H0_LABEL}{_LABELLED_RESULT}", re.I)
 _H0_VALUE_FIRST_RESULT_RE = re.compile(
     rf"\b(?:posterior|fit|inference|estimate|result)\b"
     rf"[^.;\n]{{0,48}}\b(?:peaks?|centers?|centres?|gives?|yields?|"
@@ -272,12 +277,7 @@ _H0_VALUE_FIRST_RESULT_RE = re.compile(
     re.I,
 )
 _DELTA_CHI2_LABEL = r"(?:delta|Δ)\s*(?:chi|χ)\s*(?:\^?\s*2|²|[-\s]*squared)?"
-_DELTA_CHI2_RESULT_RE = re.compile(
-    rf"{_DELTA_CHI2_LABEL}\s*"
-    rf"(?:{_RESULT_LINK}\s*)?"
-    rf"(?:{_RESULT_QUALIFIER}\s*)?{_RESULT_NUMBER}",
-    re.I,
-)
+_DELTA_CHI2_RESULT_RE = re.compile(rf"{_DELTA_CHI2_LABEL}{_LABELLED_RESULT}", re.I)
 _DELTA_CHI2_VALUE_FIRST_RESULT_RE = re.compile(
     rf"\b(?:posterior|fit|inference|estimate|result)\b"
     rf"[^.;\n]{{0,72}}\b(?:improves?|worsens?|changes?|gives?|yields?|is)\b"
